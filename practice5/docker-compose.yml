@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  exchange-db1:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    container_name: exchange-db1
+    networks:
+      - exchange-network
+    volumes:
+      - "db-data:/app/Биржа (крипто)"
+    restart: unless-stopped
+
+  exchange-1:
+    build:
+      context: ./crypto
+      dockerfile: Dockerfile
+    container_name: srv1.exchange
+    networks:
+      - exchange-network
+    depends_on:
+      - exchange-db1
+    environment:
+      - DB_HOST=exchange-db1
+      - DB_PORT=7432
+      - INSTANCE_NUM=1
+      - INIT_DELAY=0
+    restart: unless-stopped
+
+  exchange-2:
+    build:
+      context: ./crypto
+      dockerfile: Dockerfile
+    container_name: srv2.exchange
+    networks:
+      - exchange-network
+    depends_on:
+      - exchange-1
+    environment:
+      - DB_HOST=exchange-db1
+      - DB_PORT=7432
+      - INSTANCE_NUM=2
+      - INIT_DELAY=10
+    restart: unless-stopped
+
+  exchange-3:
+    build:
+      context: ./crypto
+      dockerfile: Dockerfile
+    container_name: srv3.exchange
+    networks:
+      - exchange-network
+    depends_on:
+      - exchange-1
+    environment:
+      - DB_HOST=exchange-db1
+      - DB_PORT=7432
+      - INSTANCE_NUM=3
+      - INIT_DELAY=20
+    restart: unless-stopped
+
+  exchange-4:
+    build:
+      context: ./crypto
+      dockerfile: Dockerfile
+    container_name: srv4.exchange
+    networks:
+      - exchange-network
+    depends_on:
+      - exchange-1
+    environment:
+      - DB_HOST=exchange-db1
+      - DB_PORT=7432
+      - INSTANCE_NUM=4
+      - INIT_DELAY=30
+    restart: unless-stopped
+
+  proxy1.endpoint:
+    image: nginx
+    container_name: proxy1.endpoint
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - exchange-network
+    depends_on:
+      - exchange-1
+      - exchange-2
+      - exchange-3
+      - exchange-4
+    restart: unless-stopped
+
+networks:
+  exchange-network:
+    driver: bridge
+
+volumes:
+  db-data:

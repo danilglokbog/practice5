@@ -1,0 +1,13 @@
+{
+    "lots": [
+    "RUB",
+    "BTC",
+    "ETH",
+    "USDT",
+    "USDC",
+    "SOL",
+    "DOGE"
+    ],
+    "database_ip": "exchange-db1",
+    "database_port": 7432
+}
